@@ -10,6 +10,8 @@ class $modify(JukeboxCustomSongLayer, CustomSongLayer) {
             return false;
         }
 
+        log::info("Jukebox: CustomSongLayer initialized!");
+
         auto buttonSprite = ButtonSprite::create(
             "Jukebox",
             "bigFont.fnt",
