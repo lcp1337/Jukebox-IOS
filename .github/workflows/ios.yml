@@ -17,16 +17,19 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Build Geode mod
-      - name: Check iOS binary
-        run: |
-          unzip -l output/*.geode
         id: build
         uses: geode-sdk/build-geode-mod@main
         with:
           target: iOS
+
+      - name: Show build output
+        run: |
+          echo "Build output directory:"
+          echo "${{ steps.build.outputs.build-output }}"
+          find "${{ steps.build.outputs.build-output }}" -type f
 
       - name: Publish Geode Release
         uses: softprops/action-gh-release@v3
