@@ -7,6 +7,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build for iOS
@@ -14,7 +17,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Build Geode mod
         id: build
@@ -22,8 +25,11 @@ jobs:
         with:
           target: iOS
 
-      - name: Upload mod
-        uses: actions/upload-artifact@v4
+      - name: Publish Geode Release
+        uses: softprops/action-gh-release@v3
         with:
-          name: Jukebox-iOS
-          path: ${{ steps.build.outputs.build-output }}
+          tag_name: ios-build-${{ github.run_number }}
+          name: Jukebox iOS Build ${{ github.run_number }}
+          prerelease: true
+          files: ${{ steps.build.outputs.build-output }}/*.geode
+          fail_on_unmatched_files: true
