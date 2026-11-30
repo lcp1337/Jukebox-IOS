@@ -25,11 +25,45 @@ jobs:
         with:
           target: iOS
 
-      - name: Show build output
+      - name: Diagnose iOS dylib
+        env:
+          BUILD_OUTPUT: ${{ steps.build.outputs.build-output }}
         run: |
-          echo "Build output directory:"
-          echo "${{ steps.build.outputs.build-output }}"
-          find "${{ steps.build.outputs.build-output }}" -type f
+          echo "=== BUILD OUTPUT ==="
+          echo "$BUILD_OUTPUT"
+
+          MOD_FILE=$(find "$BUILD_OUTPUT" -type f -name "*.geode" -print -quit)
+
+          if [ -z "$MOD_FILE" ]; then
+            echo "ERROR: .geode file not found"
+            find "$BUILD_OUTPUT" -type f
+            exit 1
+          fi
+
+          echo "=== MOD FILE ==="
+          echo "$MOD_FILE"
+
+          mkdir -p /tmp/jukebox-check
+          unzip -o "$MOD_FILE" -d /tmp/jukebox-check
+
+          echo "=== DYLIB FILE ==="
+          DYLIB=$(find /tmp/jukebox-check -name "*.dylib" -print -quit)
+
+          if [ -z "$DYLIB" ]; then
+            echo "ERROR: dylib not found"
+            exit 1
+          fi
+
+          echo "$DYLIB"
+
+          echo "=== FILE TYPE ==="
+          file "$DYLIB"
+
+          echo "=== ARCHITECTURE ==="
+          lipo -info "$DYLIB" || true
+
+          echo "=== LINKED LIBRARIES ==="
+          otool -L "$DYLIB" || true
 
       - name: Publish Geode Release
         uses: softprops/action-gh-release@v3
